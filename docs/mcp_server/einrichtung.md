@@ -122,7 +122,9 @@ Die Datei liegt nur lokal; sie nicht ins Repo kopieren. Danach Claude Desktop ne
 
 ## 7. Optional: Datenbank für den Cache
 
-Nur macOS beschrieben (siehe README, Abschnitt „Datenbank“):
+Ein Dump der Datenbank ist nicht nötig: Der Cache füllt sich mit der ersten Recherche, eine leere Datenbank mit dem Schema reicht. Gespeicherte Suchen gelten 7 Tage (R13).
+
+macOS (siehe README, Abschnitt „Datenbank“):
 
 ```
 brew install postgresql@18
@@ -131,7 +133,51 @@ brew services start postgresql@18
 /opt/homebrew/opt/postgresql@18/bin/psql -d algorithmusprojekt -f sql/schema.sql
 ```
 
+Windows: PostgreSQL 18 mit dem Installer von postgresql.org (EDB) installieren, dabei ein Passwort für den Nutzer `postgres` vergeben (braucht Adminrechte). Dann in PowerShell aus dem Projektordner:
+
+```
+& "C:\Program Files\PostgreSQL\18\bin\createdb.exe" -U postgres algorithmusprojekt
+& "C:\Program Files\PostgreSQL\18\bin\psql.exe" -U postgres -d algorithmusprojekt -f sql/schema.sql
+```
+
+Unter Windows findet das Tool die Datenbank nicht von selbst; in der Konfiguration unter `"env"` ergänzen:
+
+```json
+"DATABASE_URL": "postgresql://postgres:<passwort>@localhost:5432/algorithmusprojekt"
+```
+
 Danach liefert eine wiederholte Frage „Dokumente aus dem Cache“ in `warnings`.
+
+## 8. Firmenrechner
+
+Möglich, aber mit Hürden. Für die Demo am 30.11.2026 nutzen wir deshalb einen Privatrechner.
+
+1. **Richtlinie klären.** Das Tool schickt Anfragen an arXiv und (mit Key) an Voyage, Claude Desktop an Anthropic. Ob das auf dem Firmenrechner erlaubt ist, entscheidet die IT.
+2. **Ohne Adminrechte.** Windows: Python-Installer von python.org mit „Install for me only“; Claude Desktop installiert sich pro Nutzer. Alternativ `uv python install 3.15` (installiert Python ins Nutzerverzeichnis). PostgreSQL weglassen, das Tool läuft ohne Cache (R15).
+3. **Proxy.** Das Tool nutzt `urllib` und liest die üblichen Umgebungsvariablen. Unter `"env"` ergänzen:
+
+   ```json
+   "HTTPS_PROXY": "http://<proxy>:<port>",
+   "HTTP_PROXY": "http://<proxy>:<port>"
+   ```
+
+   Für pip: `pip install --proxy http://<proxy>:<port> -r requirements.txt`.
+4. **Zertifikat bei TLS-Inspektion.** Bricht der Firmen-Proxy HTTPS auf, meldet Python `CERTIFICATE_VERIFY_FAILED`. Das Root-Zertifikat der Firma als `.pem` exportieren (oder von der IT holen) und unter `"env"` setzen: `"SSL_CERT_FILE": "C:\\pfad\\firma-ca.pem"`. Für pip: `--cert C:\pfad\firma-ca.pem`.
+5. **Vorher prüfen, ob die Dienste erreichbar sind:**
+
+   ```
+   curl -sI "https://export.arxiv.org/api/query?search_query=all:bm25"
+   curl -sI https://api.voyageai.com
+   ```
+
+   Ist arXiv gesperrt, findet das Tool nichts („research source not reachable“), egal wie es eingerichtet ist.
+
+## 9. Vor der Demo
+
+- Testfrage aus Abschnitt 5 und die Demo-Frage F14 einmal stellen. Volltext ist Standard; der erste Aufruf ohne Cache dauert etwa 1 bis 1,5 Minuten (F14 in den Messläufen: 78–90 s pro Antwort).
+- Für die Cache-Demo (gleiche Frage zweimal, „Dokumente aus dem Cache“) muss PostgreSQL laufen (Abschnitt 7). Ohne Datenbank steht dort „Cache nicht verfügbar“.
+- Für den Fallback „nur BM25“ einen **ungültigen** Voyage-Key eintragen (z. B. `"VOYAGE_API_KEY": "ungueltig"`) und Claude Desktop neu starten: Voyage antwortet mit HTTP 401, das Tool meldet „Vektorsuche nicht verfügbar, nur BM25“ (R10). Ganz ohne Key gibt es keinen Hinweis (R6).
+- Ist es zu langsam: Server ohne Volltext starten, dazu `"args": ["-m", "mcp_server", "--abstract-only"]`.
 
 ## Wenn es nicht klappt
 
@@ -142,4 +188,7 @@ Danach liefert eine wiederholte Frage „Dokumente aus dem Cache“ in `warnings
 | `ModuleNotFoundError: fastmcp` | falsches Python (z. B. System-Python 3.9) | `command` muss auf `.venv/…/python` zeigen; Schritt 2 wiederholen |
 | `ModuleNotFoundError: mcp_server` | `PYTHONPATH` fehlt oder zeigt nicht auf `src` | absoluten Pfad zu `src` eintragen |
 | Tool antwortet „research source not reachable“ | keine Verbindung zu arXiv | Netzwerk/VPN prüfen; arXiv drosselt bei vielen Anfragen kurz hintereinander |
+| `CERTIFICATE_VERIFY_FAILED` im Log | Firmen-Proxy bricht HTTPS auf | `SSL_CERT_FILE` setzen (Abschnitt 8) |
+| Tool hängt oder meldet „research source not reachable“ nur im Firmennetz | Proxy nicht eingetragen oder arXiv gesperrt | `HTTPS_PROXY` setzen, mit `curl` prüfen (Abschnitt 8) |
+| Immer „Cache nicht verfügbar“ unter Windows | `DATABASE_URL` fehlt oder Passwort falsch | `DATABASE_URL` mit Passwort eintragen (Abschnitt 7) |
 | In PyCharm läuft nichts | PyCharm nutzt ein anderes Python | Settings → Python Interpreter → `.venv` auswählen |
