@@ -1,6 +1,6 @@
 # Testkatalog
 
-Automatisch erzeugt mit `Phase4/testkatalog.py` am 28.11.2026. Erklärung und ausgewählte Fälle im Detail: `Phase4/Testdokumentation.md`.
+Automatisch erzeugt mit `Phase4/testkatalog.py` am 29.11.2026. Erklärung und ausgewählte Fälle im Detail: `Phase4/Testdokumentation.md`.
 
 Spalte **Input → erwartet** zeigt die erste Prüfung des Tests; „→ Fehlerklasse“ heißt, der Aufruf muss genau diesen Fehler werfen. **Tatsächlich** ist das Ergebnis des letzten Laufs: „wie erwartet“ heißt, das tatsächliche Output stimmt mit dem erwarteten überein.
 
@@ -8,7 +8,7 @@ Spalte **Input → erwartet** zeigt die erste Prüfung des Tests; „→ Fehlerk
 
 | Modul | Normalfall | Randfall | Fehlerfall | gesamt | wie erwartet |
 |---|---|---|---|---|---|
-| `sources` | 49 | 30 | 18 | 97 | 97 |
+| `sources` | 51 | 31 | 18 | 100 | 100 |
 | `chunking` | 6 | 10 | 8 | 24 | 24 |
 | `bm25` | 13 | 38 | 0 | 51 | 51 |
 | `vector_search` | 19 | 17 | 17 | 53 | 53 |
@@ -17,8 +17,8 @@ Spalte **Input → erwartet** zeigt die erste Prüfung des Tests; „→ Fehlerk
 | `mcp_server` | 13 | 1 | 7 | 21 | 21 |
 | `storage` | 15 | 16 | 9 | 40 | 40 |
 | `cache` | 20 | 6 | 6 | 32 | 32 |
-| `evaluation` | 16 | 7 | 3 | 26 | 26 |
-| **gesamt** | **174** | **143** | **73** | **390** | **390** |
+| `evaluation` | 19 | 8 | 3 | 30 | 30 |
+| **gesamt** | **179** | **145** | **73** | **397** | **397** |
 
 ## `sources`
 
@@ -109,18 +109,21 @@ Spalte **Input → erwartet** zeigt die erste Prüfung des Tests; „→ Fehlerk
 | 83 | `TestAddFullTexts.test_add_full_texts_stops_after_persistent_429` | Normalfall | `[d.origin for d in documents] → ['abstract', 'abstract'] (+2 weitere Prüfungen)` | ✓ wie erwartet |
 | 84 | `TestAddFullTexts.test_add_full_texts_resets_throttle_per_call` | Normalfall | `documents[0].origin → 'html' (+1 weitere Prüfungen)` | ✓ wie erwartet |
 | 85 | `TestAddFullTexts.test_add_full_texts_empty_list` | Randfall | `fetcher({}).add_full_texts([]) → ([], ())` | ✓ wie erwartet |
-| 86 | `TestArxivSourceFullText.test_full_text_is_off_by_default` | Normalfall | `source.full_text → falsch (+1 weitere Prüfungen)` | ✓ wie erwartet |
-| 87 | `TestArxivSourceFullText.test_full_text_on_downloads_and_replaces_text` | Randfall | `found[0].origin → 'html' (+2 weitere Prüfungen)` | ✓ wie erwartet |
-| 88 | `TestArxivSourceFullText.test_full_text_fallback_note_reaches_source_notes` | Normalfall | `source.search(['bm25'], 5)[0].text → 'Title 1\n\nAbstract 1' (+1 weitere Prüfungen)` | ✓ wie erwartet |
-| 89 | `TestArxivSourceFullText.test_full_text_search_request_keeps_pause` | Normalfall | `clock.sleeps → [full_texts.pause_s]` | ✓ wie erwartet |
-| 90 | `TestArxivSourceFullText.test_add_full_texts_without_full_text_mode_still_works` | Randfall | `source.add_full_texts([make_doc(1)])[0].origin → 'html'` | ✓ wie erwartet |
-| 91 | `TestArxivSourceFullText.test_default_source_adds_nothing` | Normalfall | `Plain().add_full_texts([make_doc(1)]) → [make_doc(1)] (+1 weitere Prüfungen)` | ✓ wie erwartet |
-| 92 | `TestDocumentFullText.test_document_text_prefers_full_text` | Normalfall | `full.text → 'Title\n\nBody'` | ✓ wie erwartet |
-| 93 | `TestDocumentFullText.test_document_default_origin_is_abstract` | Fehlerfall | `(make_doc().origin, make_doc().full_text) → ('abstract', '')` | ✓ wie erwartet |
-| 94 | `TestDocumentFullText.test_document_full_text_without_origin_fails` | Fehlerfall | `sources.Document('x', 'T', '', (), date(2024, 1, 1), 'u', 'arxiv', full_text='Body') → ValueError` | ✓ wie erwartet |
-| 95 | `TestDocumentFullText.test_document_origin_without_full_text_fails` | Fehlerfall | `sources.Document('x', 'T', '', (), date(2024, 1, 1), 'u', 'arxiv', origin='html') → ValueError` | ✓ wie erwartet |
-| 96 | `TestDocumentFullText.test_document_unknown_origin_fails` | Fehlerfall | `sources.Document('x', 'T', '', (), date(2024, 1, 1), 'u', 'arxiv', origin='latex', full_text='B') → ValueError` | ✓ wie erwartet |
-| 97 | `TestDocumentFullText.test_document_abstract_only_drops_full_text` | Randfall | `full.abstract_only().text → 'Title\n\nAbstract' (+1 weitere Prüfungen)` | ✓ wie erwartet |
+| 86 | `TestAddFullTexts.test_remember_loads_each_paper_once` | Normalfall | `[d.origin for d in documents] → ['html', 'html'] (+1 weitere Prüfungen)` | ✓ wie erwartet |
+| 87 | `TestAddFullTexts.test_without_remember_loads_again` | Randfall | `len(source.fetch.urls) → 2` | ✓ wie erwartet |
+| 88 | `TestAddFullTexts.test_forget_clears_memory` | Normalfall | `len(source.fetch.urls) → 2` | ✓ wie erwartet |
+| 89 | `TestArxivSourceFullText.test_full_text_is_off_by_default` | Normalfall | `source.full_text → falsch (+1 weitere Prüfungen)` | ✓ wie erwartet |
+| 90 | `TestArxivSourceFullText.test_full_text_on_downloads_and_replaces_text` | Randfall | `found[0].origin → 'html' (+2 weitere Prüfungen)` | ✓ wie erwartet |
+| 91 | `TestArxivSourceFullText.test_full_text_fallback_note_reaches_source_notes` | Normalfall | `source.search(['bm25'], 5)[0].text → 'Title 1\n\nAbstract 1' (+1 weitere Prüfungen)` | ✓ wie erwartet |
+| 92 | `TestArxivSourceFullText.test_full_text_search_request_keeps_pause` | Normalfall | `clock.sleeps → [full_texts.pause_s]` | ✓ wie erwartet |
+| 93 | `TestArxivSourceFullText.test_add_full_texts_without_full_text_mode_still_works` | Randfall | `source.add_full_texts([make_doc(1)])[0].origin → 'html'` | ✓ wie erwartet |
+| 94 | `TestArxivSourceFullText.test_default_source_adds_nothing` | Normalfall | `Plain().add_full_texts([make_doc(1)]) → [make_doc(1)] (+1 weitere Prüfungen)` | ✓ wie erwartet |
+| 95 | `TestDocumentFullText.test_document_text_prefers_full_text` | Normalfall | `full.text → 'Title\n\nBody'` | ✓ wie erwartet |
+| 96 | `TestDocumentFullText.test_document_default_origin_is_abstract` | Fehlerfall | `(make_doc().origin, make_doc().full_text) → ('abstract', '')` | ✓ wie erwartet |
+| 97 | `TestDocumentFullText.test_document_full_text_without_origin_fails` | Fehlerfall | `sources.Document('x', 'T', '', (), date(2024, 1, 1), 'u', 'arxiv', full_text='Body') → ValueError` | ✓ wie erwartet |
+| 98 | `TestDocumentFullText.test_document_origin_without_full_text_fails` | Fehlerfall | `sources.Document('x', 'T', '', (), date(2024, 1, 1), 'u', 'arxiv', origin='html') → ValueError` | ✓ wie erwartet |
+| 99 | `TestDocumentFullText.test_document_unknown_origin_fails` | Fehlerfall | `sources.Document('x', 'T', '', (), date(2024, 1, 1), 'u', 'arxiv', origin='latex', full_text='B') → ValueError` | ✓ wie erwartet |
+| 100 | `TestDocumentFullText.test_document_abstract_only_drops_full_text` | Randfall | `full.abstract_only().text → 'Title\n\nAbstract' (+1 weitere Prüfungen)` | ✓ wie erwartet |
 
 ## `chunking`
 
@@ -449,13 +452,17 @@ Spalte **Input → erwartet** zeigt die erste Prüfung des Tests; „→ Fehlerk
 | 14 | `TestMeasure.test_same_model_and_system_for_all_variants` | Normalfall | `{(r['model'], r['system']) for r in client.requests} → {('m', messlauf.SYSTEM)}` | ✓ wie erwartet |
 | 15 | `TestMeasure.test_unknown_variant` | Fehlerfall | `measure(FakeClient([message()]), question(), 'agent', FakeSource(), None) → ValueError` | ✓ wie erwartet |
 | 16 | `TestMeasure.test_tool_rejects_k_out_of_range` | Fehlerfall | `assertIn('error', json.loads(tool.call({'keywords': ['uml'], 'k': 0})))` | ✓ wie erwartet |
-| 17 | `TestStoreRuns.test_store_saves_run_and_rating` | Normalfall | `self.rows() → [('agent_websearch', None, None, 10, True)]` | ✓ wie erwartet |
-| 18 | `TestStoreRuns.test_store_run_without_tool_call` | Randfall | `self.rows() → [('bm25', [], DEFAULT_K, 10, False)]` | ✓ wie erwartet |
-| 19 | `TestStoreRuns.test_probe_run_writes_all_variants` | Normalfall | `self.rows() → [('agent_websearch', None, None, 100, True), ('bm25', ['probe'], 3, 100, True), ('hybrid', ['probe'], 3, 100, True)] (+2 weitere Prüfungen)` | ✓ wie erwartet |
-| 20 | `TestStoreRuns.test_failed_run_is_not_stored` | Fehlerfall | `self.rows() → []` | ✓ wie erwartet |
-| 21 | `TestFullTextRuns.test_full_text_run_is_marked_in_question_and_log_folder` | Normalfall | `rows → [('bm25',)] (+2 weitere Prüfungen)` | ✓ wie erwartet |
-| 22 | `TestSourceForRun.test_default_run_uses_abstracts_without_cache` | Randfall | `assertIs(type(source), ArxivSource) (+1 weitere Prüfungen)` | ✓ wie erwartet |
-| 23 | `TestSourceForRun.test_full_text_run_uses_full_text_without_cache` | Randfall | `assertIs(type(source), ArxivSource) (+1 weitere Prüfungen)` | ✓ wie erwartet |
-| 24 | `TestSourceForRun.test_probe_stays_offline_with_full_text` | Normalfall | `assertIsInstance(messlauf.source_for_run(probe=True, full_text=True), ProbeSource)` | ✓ wie erwartet |
-| 25 | `TestProbe.test_probe_source_is_offline` | Normalfall | `ProbeSource().search(['x'], 5) → []` | ✓ wie erwartet |
-| 26 | `TestProbe.test_probe_client_cites_expected_paper` | Normalfall | `found_source(answer, '2601.11143') → wahr` | ✓ wie erwartet |
+| 17 | `TestMeasure.test_tool_limit_reached_after_max_calls` | Normalfall | `all(('hits' in result for result in results[:messlauf.MAX_TOOL_CALLS])) → wahr (+3 weitere Prüfungen)` | ✓ wie erwartet |
+| 18 | `TestMeasure.test_limit_exactly_max_calls_still_answers` | Randfall | `assertNotIn('error', results[-1])` | ✓ wie erwartet |
+| 19 | `TestMeasure.test_web_search_has_same_limit` | Normalfall | `messlauf.WEB_SEARCH['max_uses'] → messlauf.MAX_TOOL_CALLS (+1 weitere Prüfungen)` | ✓ wie erwartet |
+| 20 | `TestStoreRuns.test_store_saves_run_and_rating` | Normalfall | `self.rows() → [('agent_websearch', None, None, 10, True)]` | ✓ wie erwartet |
+| 21 | `TestStoreRuns.test_store_run_without_tool_call` | Randfall | `self.rows() → [('bm25', [], DEFAULT_K, 10, False)]` | ✓ wie erwartet |
+| 22 | `TestStoreRuns.test_probe_run_writes_all_variants` | Normalfall | `self.rows() → [('agent_websearch', None, None, 100, True), ('bm25', ['probe'], 3, 100, True), ('hybrid', ['probe'], 3, 100, True)] (+2 weitere Prüfungen)` | ✓ wie erwartet |
+| 23 | `TestStoreRuns.test_failed_run_is_not_stored` | Fehlerfall | `self.rows() → []` | ✓ wie erwartet |
+| 24 | `TestFullTextRuns.test_full_text_run_is_marked_in_question_and_log_folder` | Normalfall | `rows → [('bm25',)] (+2 weitere Prüfungen)` | ✓ wie erwartet |
+| 25 | `TestSourceForRun.test_default_run_uses_abstracts_without_cache` | Randfall | `assertIs(type(source), ArxivSource) (+1 weitere Prüfungen)` | ✓ wie erwartet |
+| 26 | `TestSourceForRun.test_full_text_run_uses_full_text_without_cache` | Randfall | `assertIs(type(source), ArxivSource) (+2 weitere Prüfungen)` | ✓ wie erwartet |
+| 27 | `TestSourceForRun.test_abstract_run_does_not_remember` | Normalfall | `messlauf.source_for_run(probe=False, full_text=False).full_texts.remember → falsch` | ✓ wie erwartet |
+| 28 | `TestSourceForRun.test_probe_stays_offline_with_full_text` | Normalfall | `assertIsInstance(messlauf.source_for_run(probe=True, full_text=True), ProbeSource)` | ✓ wie erwartet |
+| 29 | `TestProbe.test_probe_source_is_offline` | Normalfall | `ProbeSource().search(['x'], 5) → []` | ✓ wie erwartet |
+| 30 | `TestProbe.test_probe_client_cites_expected_paper` | Normalfall | `found_source(answer, '2601.11143') → wahr` | ✓ wie erwartet |

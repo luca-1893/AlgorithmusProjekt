@@ -6,7 +6,7 @@ Phase 4 des Hackathons (Karte #15). Stand: 15.11.2026 (abends), Branch `luca-dev
 
 **Wo was steht**
 - Diese Datei: Vorgehen, Übersicht, Coverage, ausgewählte Fälle im Detail, Abweichungsanalyse
-- `Phase4/Testkatalog.md`: **alle** 390 Unittests mit Kategorie, Input → erwartet und tatsächlichem Ergebnis, automatisch erzeugt
+- `Phase4/Testkatalog.md`: **alle** 397 Unittests mit Kategorie, Input → erwartet und tatsächlichem Ergebnis, automatisch erzeugt
 - `Phase4/Klicktest-runs.md`: Anleitung, um das Schreiben der Messläufe in `runs` von Hand zu prüfen (Probelauf ohne API)
 - Testcode: `src/<modul>/test_<modul>.py`
 
@@ -41,7 +41,7 @@ Die Zuordnung im Katalog macht `testkatalog.py`: Fehlerfall, wenn der Test einen
 
 | Modul | Normalfall | Randfall | Fehlerfall | gesamt | wie erwartet |
 |---|---|---|---|---|---|
-| `sources` | 49 | 30 | 18 | 97 | 97 |
+| `sources` | 51 | 31 | 18 | 100 | 100 |
 | `chunking` | 6 | 10 | 8 | 24 | 24 |
 | `bm25` | 13 | 38 | 0 | 51 | 51 |
 | `vector_search` | 19 | 17 | 17 | 53 | 53 |
@@ -50,10 +50,10 @@ Die Zuordnung im Katalog macht `testkatalog.py`: Fehlerfall, wenn der Test einen
 | `mcp_server` | 13 | 1 | 7 | 21 | 21 |
 | `storage` | 15 | 16 | 9 | 40 | 40 |
 | `cache` | 20 | 6 | 6 | 32 | 32 |
-| `evaluation` | 16 | 7 | 3 | 26 | 26 |
-| **gesamt** | **174** | **143** | **73** | **390** | **390** |
+| `evaluation` | 19 | 8 | 3 | 30 | 30 |
+| **gesamt** | **179** | **145** | **73** | **397** | **397** |
 
-Stand 28.11.2026, mit laufender Test-Datenbank, 0 Tests übersprungen. Neu seit dem 15.11. sind vor allem die Volltext-Tests in `sources` (HTML- und PDF-Extraktion, Wiederholen bei HTTP 429 mit austauschbarer Wartefunktion, Rückfall auf das Abstract, R17) und in `cache` (Speichern und Laden von `origin` und `full_text`, C8, C14–C16). Alle Tests laufen wie erwartet. Die 5 Abweichungen in `storage` vom 14./15.11. sind behoben (Abschnitt 6.1).
+Stand 29.11.2026, mit laufender Test-Datenbank, 0 Tests übersprungen. Neu seit dem 15.11. sind vor allem die Volltext-Tests in `sources` (HTML- und PDF-Extraktion, Wiederholen bei HTTP 429 mit austauschbarer Wartefunktion, Rückfall auf das Abstract, R17) und in `cache` (Speichern und Laden von `origin` und `full_text`, C8, C14–C16). Am 29.11. kamen Tests für das Volltext-Gedächtnis in `sources` und für das Aufruflimit und `--volltext` in `evaluation` dazu. Alle Tests laufen wie erwartet. Die 5 Abweichungen in `storage` vom 14./15.11. sind behoben (Abschnitt 6.1).
 
 ## 4. Coverage
 
@@ -180,7 +180,7 @@ Kein Programmierfehler, aber eine Abweichung zwischen erwartetem und tatsächlic
 ## 7. Optional: Laufzeit und Vergleich mit Alternativen
 
 **Laufzeit**
-- Die gesamte Testsuite (390 Tests) läuft in etwa 1,5–1,9 s.
+- Die gesamte Testsuite (397 Tests) läuft in etwa 1,3–1,9 s.
 - Ein Tool-Aufruf mit Titel und Abstract dauert eine arXiv-Anfrage plus zwei Voyage-Aufrufe; die Rechenschritte selbst fallen daneben nicht ins Gewicht. Mit Volltext und ohne Cache schätzte ADR 0004 etwa 3,5 Minuten pro Aufruf (20 Dokumente); der Rauchtest vom 28.11.2026 mit 5 Dokumenten brauchte 15,9 s, aus dem Cache 0,1 s (ADR 0006).
 
 **Vergleich mit Alternativen**
