@@ -26,3 +26,17 @@ Die Erfolgskriterien sind **Vorschläge** und müssen vor der Messung festgelegt
 - **L5** braucht die Sprache je Lauf; sie steht in `testfragen.md` und lässt sich über `question` zuordnen, eine eigene Spalte gibt es nicht.
 - **L6** braucht zwei Tool-Versionen; geht nur, wenn die Abstract-Version vor dem Umbau auf Volltext gemessen wird.
 - Gleiches Modell, gleicher System-Prompt und gleiches `k` für alle Varianten, sonst sind die Zahlen nicht vergleichbar.
+
+## Ergebnis der Messläufe vom 29.11.2026
+
+Details und Tabellen: `messungen/2026-11-29_messlauf/README.md`.
+
+| Nr. | Ergebnis | Kriterium |
+|---|---|---|
+| L1 | 40–50 % weniger Ø Input-Tokens mit Tool (Abstract-Fragen 55–71 %) | knapp: erfüllt nur `hybrid` mit Volltext und alle Varianten bei Abstract-Fragen |
+| L2 | richtige Quelle: Websuche 25/25, Tool 18–20/25 | nicht erfüllt |
+| L3 | `hybrid` 20 bzw. 19 Treffer gegen `bm25` 18; Dauer auf Abstracts +2,7 s | tendenziell ja, bei 25 Fragen nicht belastbar |
+| L4 | Abstract 13–16 s gegen 19 s Websuche; Volltext ohne Cache 127–149 s | erfüllt für Abstract, nicht für Volltext ohne Cache |
+| L5 | deutsch 69–85 %, englisch 75 % Treffer mit Tool | erfüllt, kein Einbruch |
+| L6 | Volltext-Fragen: Volltext 8/13, Abstract 8–9/13 | nicht erfüllt (nur Quelle gemessen, nicht das Detail) |
+

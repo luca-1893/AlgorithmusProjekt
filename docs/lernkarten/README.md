@@ -4,7 +4,7 @@ Lernkarten für den Pitch am 30.11.2026 und die Rückfragen der Prüfer. Jede Ka
 
 Alle Zahlen stammen aus dem Repository (Pseudocode, Formelsammlungen, ADRs, Testdokumentation, Reflexion, Journal). Ergebnisse der Messläufe gibt es noch nicht; die Karten nennen deshalb keine gemessene Token-Ersparnis oder Trefferquote. Wo eine Zahl nur geschätzt ist, steht das dabei.
 
-Formeln sind in einfacher Schreibweise ohne LaTeX gesetzt. Alle Karten zusammen: [Lernkarten.pdf](Lernkarten.pdf) (erzeugt mit pandoc nach HTML und Chromium-Druck, Stand 28.11.2026).
+Formeln sind in einfacher Schreibweise ohne LaTeX gesetzt. Alle Karten zusammen: [Lernkarten.pdf](Lernkarten.pdf) (erzeugt mit pandoc nach HTML und Chromium-Druck, Stand 29.11.2026).
 
 ## Inhalt
 

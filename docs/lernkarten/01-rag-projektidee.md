@@ -29,7 +29,7 @@ Testfrage F21 (`docs/mcp_server/einrichtung.md`): „A method copies the terms t
 - Einstieg: `src/pipeline/pipeline.py` → `research()`, Tool: `src/mcp_server/mcp_server.py`.
 - Stack: Python 3.15, FastMCP, PostgreSQL 18, Voyage-Embeddings (ADR 0001, 0002).
 - **Warum MCP-Tool:** Jeder MCP-Client (Claude Desktop, Claude Code) kann es ohne eigene Oberfläche aufrufen; das Modell entscheidet selbst, wann es recherchiert, und liefert die Schlagwörter. Eigene Logik bleibt in einem Server, der lokal (stdio) oder als Webdienst (HTTP) läuft.
-- Token-Ersparnis bisher nur **geschätzt** (Prototyp, 4 Zeichen pro Token): alle 20 Abstracts ≈ 5.660 Tokens, Auswahl von 5 Chunks ≈ 1.951 Tokens, rund 66 % weniger (Reflexion L5). Die Messläufe laufen noch.
+- Token-Ersparnis bisher nur **geschätzt** (Prototyp, 4 Zeichen pro Token): alle 20 Abstracts ≈ 5.660 Tokens, Auswahl von 5 Chunks ≈ 1.951 Tokens, rund 66 % weniger. Gemessen (29.11.): 40–50 % weniger Input-Tokens als mit Websuche, aber richtige Quelle nur in 72–80 % statt 100 % (Karte 17).
 
 ## Typische Prüferfragen
 

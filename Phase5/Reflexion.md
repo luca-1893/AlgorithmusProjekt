@@ -88,7 +88,7 @@ Bei „quantum error correction“ liegen alle drei Terme zwischen 0,10 und 0,14
 
 **Bedeutung:** Für Detailfragen (eine Zahl aus einer Tabelle, ein Verfahren aus dem Methodenteil, eine Einschränkung aus der Diskussion) liefert das Tool bestenfalls das richtige Paper, aber nie die richtige Stelle. Das Sprachmodell müsste dann selbst nachlesen, und die Token-Ersparnis (L5) wäre dahin.
 
-**Heute:** umgesetzt am 28.11.2026, aber **noch nicht im Messlauf gemessen**. Das Tool lädt pro Paper die HTML-Fassung, sonst das PDF mit `pypdf`, sonst bleibt das Abstract mit Hinweis in `warnings` (R17, ADR 0006). Der Cache speichert `origin` und `full_text`; eine wiederholte Suche kommt ohne Download aus (Rauchtest: erster Abruf 15,9 s bei 5 Dokumenten, aus dem Cache 0,1 s). Wiederverwendet wird ein Volltext bisher nur über die gleiche Suche, nicht über die arXiv-ID. Die Abstract-Variante bleibt für den Vergleich in Leitfrage L6 erhalten (`messlauf` ohne `--volltext`).
+**Heute:** umgesetzt am 28.11.2026, gemessen am 29.11.2026: Bei den 13 Volltext-Fragen trifft der Volltext **nicht** öfter als das Abstract (8 von 13 gegen 8–9 von 13), braucht mit `hybrid` aber weniger Tokens (Ø 25.568 gegen 33.747). Die fehlenden Treffer liegen an der arXiv-Suche, nicht am Text. Ob die Antworten das Detail jetzt richtig wiedergeben, misst `found_source` nicht; das braucht eine Stichprobe von Hand. Das Tool lädt pro Paper die HTML-Fassung, sonst das PDF mit `pypdf`, sonst bleibt das Abstract mit Hinweis in `warnings` (R17, ADR 0006). Der Cache speichert `origin` und `full_text`; eine wiederholte Suche kommt ohne Download aus (Rauchtest: erster Abruf 15,9 s bei 5 Dokumenten, aus dem Cache 0,1 s). Wiederverwendet wird ein Volltext bisher nur über die gleiche Suche, nicht über die arXiv-ID. Die Abstract-Variante bleibt für den Vergleich in Leitfrage L6 erhalten (`messlauf` ohne `--volltext`).
 
 **Lösung:** Volltext mit `pypdf` (gleich gut wie `pymupdf4llm`, siebenmal schneller, BSD-Lizenz), Wiederholen mit wachsender Wartezeit bei 429, Cache in PostgreSQL (umgesetzt). Offen: Messlauf mit `--volltext` und Vergleich nach L6.
 
@@ -116,9 +116,9 @@ Bei „quantum error correction“ liegen alle drei Terme zwischen 0,10 und 0,14
 
 **Bedeutung:** Die Schätzung hat drei Schwächen. Die Faustregel „4 Zeichen pro Token“ ist ungenau, besonders bei Fachbegriffen und Formeln. Sie vergleicht mit „alle Abstracts lesen“, nicht mit dem, was ein Agent ohne Tool wirklich tut (er sucht im Web, liest Seiten, folgt Links), die echte Ersparnis kann also deutlich größer oder kleiner sein. Und die Metadaten im JSON (Autoren, Link, Kategorien) kosten selbst Tokens.
 
-**Heute:** als Schätzung gekennzeichnet; Leitfrage L1 legt das Erfolgskriterium vorher fest (Vorschlag: mindestens 50 % weniger Input-Tokens).
+**Heute (gemessen 29.11.2026):** 25 Fragen je Variante, gleiches Modell, höchstens 3 Recherche-Aufrufe (`messungen/2026-11-29_messlauf/`). Ø Input-Tokens: Websuche 37.086, mit Tool 18.711 bis 22.266, also **40–50 % weniger** (Median 28–65 %); bei Fragen, deren Antwort im Abstract steht, 55–71 % weniger. Das Kriterium „mindestens 50 %“ erreicht über alle Fragen nur `hybrid` mit Volltext. Die Schätzung von rund 66 % war zu optimistisch, weil das Modell das Tool im Schnitt 2,2–2,7-mal aufruft und jeder Schritt den Verlauf erneut als Input zählt.
 
-**Lösung:** Messläufe nach `docs/evaluation/testfragen.md` mit den Varianten `agent_websearch`, `bm25` und `hybrid`, gleiches Modell und gleicher System-Prompt. Die Zahl der Messfragen ist noch festzulegen; je weniger Fragen, desto grober die Trefferquote.
+**Lösung:** erledigt. Offen bleibt, die Ersparnis bei gleicher Trefferquote zu messen: Solange das Tool seltener die richtige Quelle findet (L6), ist die Ersparnis nur die halbe Wahrheit.
 
 ### L6: Halluzinationen werden nur indirekt gemessen
 
@@ -130,7 +130,7 @@ Bei „quantum error correction“ liegen alle drei Terme zwischen 0,10 und 0,14
 
 **Bedeutung:** Eine Antwort kann die richtige Quelle zitieren und trotzdem etwas Falsches behaupten, zum Beispiel eine Zahl verdrehen. `found_source` zeigt nur, dass die Antwort **belegbar** ist, nicht dass sie **richtig** ist. Im Pitch darf deshalb nicht „weniger Halluzinationen nachgewiesen“ stehen, sondern „öfter die richtige Quelle gefunden“.
 
-**Heute:** bewusste Entscheidung, so in den Leitfragen festgehalten.
+**Heute (gemessen 29.11.2026):** Die Websuche nennt die erwartete Quelle in 25 von 25 Fällen, das Tool in 18–20 von 25 (72–80 %, ohne die abgelehnte F10: 75–83 %). Die Fehlschläge liegen fast alle an der Quelle: Bei F02, F13 und F24 kam das gesuchte Paper nicht unter die 20 arXiv-Treffer. In den gesichteten Fehlschlägen sagt das Modell offen, dass es nichts gefunden hat, statt eine Quelle zu erfinden. Umgekehrt beantwortet eine Antwort mit richtiger Quelle nicht immer das gefragte Detail (F01, F12 auf Abstracts).
 
 **Lösung:** Stichprobe von Hand bewerten (z. B. jede fünfte Antwort gegen die Referenzantwort aus `testfragen.md`) oder ein zweites Sprachmodell als Bewerter mit fester Bewertungsskala; beides mit eigener Unsicherheit.
 
@@ -231,7 +231,9 @@ Mehr Dokumente skalieren rechnerisch linear, verschlechtern aber die IDF (L2). M
 
 ## 4. Offen bis zum Pitch
 
-- [ ] Ergebnisse der Messläufe (Karte #6) bei L5 und L6 eintragen
+- [x] Ergebnisse der Messläufe (Karte #6) bei L5 und L6 eintragen (29.11.2026)
 - [ ] Prüfen, ob die Reihenfolge der Limitationen für den Pitch passt (die 5 wichtigsten nach vorn)
 - [x] Nach Cache und Volltext: Status von L1 bis L3 aktualisieren (28.11.2026, umgesetzt, noch nicht gemessen)
-- [ ] Messlauf mit `--volltext` und Vergleich mit der Abstract-Variante (Leitfrage L6), danach L1 und L3 mit Zahlen
+- [x] Messlauf mit `--volltext` und Vergleich mit der Abstract-Variante (Leitfrage L6), L3 mit Zahlen (29.11.2026)
+- [ ] Stichprobe von Hand: Geben die Volltext-Antworten das gefragte Detail richtig wieder (Referenzantworten in `testfragen.md`)?
+- [ ] arXiv-Anfrage verbessern (ODER-Verknüpfung verdrängt das gesuchte Paper), danach erneut messen

@@ -39,7 +39,15 @@ F21: erwartete Quelle 2608.00452, Referenzantwort „von 0,32 auf 0,47“, Funds
 
 - `src/evaluation/messlauf.py` (`MODEL = "claude-opus-5-5"`, `DEFAULT_K = 5`, `ARXIV_PAUSE_S = 3.0`), Fragen `docs/evaluation/testfragen.md`, Leitfragen `docs/evaluation/leitfragen.md`, Auswertung `sql/kpi_by_variant.sql`, Tabelle `runs`.
 - `--probe`: ohne API und arXiv, Fragen mit Präfix „[Probe]“; `--fragen F01,F14` für einzelne Fragen. Der volle Lauf kostet API-Guthaben.
-- **Stand:** Die Messläufe stehen noch aus; es gibt noch keine Ergebnisse zu Tokens oder Trefferquote.
+- **Ergebnis 29.11.2026** (25 Fragen, höchstens 3 Recherche-Aufrufe, `messungen/2026-11-29_messlauf/`):
+
+| Variante | Quelle gefunden | Ø Input-Tokens | Ø Dauer |
+|---|---|---|---|
+| Websuche | 25/25 | 37.086 | 19 s |
+| bm25 / hybrid, Abstract | 18 / 20 von 25 | 21.249 / 21.719 | 13 / 16 s |
+| bm25 / hybrid, Volltext | 18 / 19 von 25 | 22.266 / 18.711 | 149 / 127 s |
+
+- **Kernaussage:** 40–50 % weniger Input-Tokens, aber seltener die richtige Quelle (72–80 % statt 100 %). Fehlschläge liegen an der arXiv-Suche; Volltext trifft nicht öfter als Abstract. F10 lehnt das Modell mit Tool ab.
 
 ## Typische Prüferfragen
 

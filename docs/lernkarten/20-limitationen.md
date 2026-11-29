@@ -16,7 +16,7 @@
 | L2 | IDF hängt am Treffersatz | Hauptschlagwort in 81–92 % der Chunks, `uml` IDF 0,10 (Volltext 0,62) | IDF über alle gespeicherten Chunks |
 | L3 | Antworten nur im Volltext werden nicht gefunden | Volltext ohne Cache ≈ 3,5 min pro Aufruf | `pypdf`, Wiederholen bei 429, Cache; Schema ist vorbereitet (`full_text`, `origin`) |
 | L4 | Deutsche Schlagwörter finden kaum etwas | arXiv englisch; Vektorsuche wirkt erst nach der arXiv-Suche | offen; Tool verlangt englische Begriffe |
-| L5 | Token-Ersparnis nur geschätzt | Prototyp: ≈ 5.660 → 1.951 Tokens, rund 66 % | Messläufe (laufen noch) |
+| L5 | Token-Ersparnis zunächst nur geschätzt | Messung 29.11.: 40–50 % weniger Input-Tokens (Schätzung war 66 %) | gemessen |
 | L6 | Halluzinationen nur indirekt | `found_source` = belegbar, nicht richtig | bewusste Entscheidung (E33) |
 | L7 | Abhängigkeit von arXiv und Voyage | stiller Rückfall auf BM25, kein Wiederholen bei 429 | Fehlerpfade getestet; Cache R13–R16 umgesetzt |
 | L8 | Wörter statt Tokens, zerrissene Sätze, Redundanz | overlap = 40: 95,4 % der relevanten Sätze ganz, 6,7 % doppelte Wörter | Nachbar-Treffer zusammenfassen, Satzgrenzen |
@@ -42,4 +42,4 @@ L2 in einem Satz für den Pitch: „Die Formel ist richtig, aber der Korpus ist 
 ## Stolperfallen
 
 - Limitationen L1–L10 nicht mit Leitfragen L1–L6 der Evaluation verwechseln.
-- L5 und L6 erst nach den Messläufen mit Zahlen füllen; bis dahin keine Ergebnisse behaupten.
+- Nicht „weniger Halluzinationen nachgewiesen“ sagen: gemessen ist nur, ob die richtige Quelle genannt wird (Tool 72–80 %, Websearch 100 %).
