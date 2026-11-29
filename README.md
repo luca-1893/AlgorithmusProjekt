@@ -175,6 +175,13 @@ Die Tests nutzen `algorithmusprojekt_test`, das MCP-Tool und die Messläufe `alg
 
 Jede der 25 Fragen aus `docs/evaluation/testfragen.md` wird in drei Varianten beantwortet: `agent_websearch` (Websuche von Claude, ohne Tool), `bm25` und `hybrid` (mit `research_papers`). Gleiches Modell und gleicher System-Prompt für alle, ohne Cache. Jeder Lauf landet in `runs`, mit den Tokens aus der API-Antwort, der Dauer und `found_source` (steht die erwartete arXiv-ID in der Antwort?). Antworten und Tool-Aufrufe stehen zusätzlich in `messungen/<datum>_messlauf/runs.jsonl`.
 
+Alles in einem Durchgang (Testlauf F01 mit Rückfrage, dann alle Fragen mit Abstract, dann `bm25` und `hybrid` mit Volltext, zum Schluss `runs` als CSV), mit gesetztem `ANTHROPIC_API_KEY` und `VOYAGE_API_KEY`:
+
+```
+bash messungen/messlauf_starten.sh
+MESSLAUF_PROBE=1 bash messungen/messlauf_starten.sh   # Trockenlauf ohne API, arXiv und Kosten
+```
+
 ```
 PYTHONPATH=src .venv/bin/python -m evaluation.messlauf                    # alle 25 × 3, kostet API-Guthaben
 PYTHONPATH=src .venv/bin/python -m evaluation.messlauf --fragen F01,F14   # nur einzelne Fragen
