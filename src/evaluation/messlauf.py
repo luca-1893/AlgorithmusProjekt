@@ -13,7 +13,8 @@ from anthropic import Anthropic, beta_tool
 
 from mcp_server.mcp_server import MAX_K, parse_date
 from pipeline import PipelineConfig, research
-from sources import ArxivSource, SearchFilter, Source, SourceError
+from sources import ArxivSource, SearchFilter, Source, SourceError, http_get_bytes
+from sources.fulltext import FullTextFetcher
 from storage.storage import Run, connect, rate_run, save_run
 from vector_search import Embedder, VoyageEmbedder
 
@@ -191,10 +192,13 @@ class ProbeSource(Source):
 
 
 def source_for_run(probe: bool, full_text: bool) -> Source:
-    """Offline source for a probe, otherwise arXiv without cache, with full texts only if asked (R17)."""
+    """Offline source for a probe, otherwise arXiv without database cache, with full texts only if asked (R17).
+
+    Full texts are remembered within one run, so the 2nd and 3rd tool call of the same answer do not
+    download the same paper again; main() forgets them before every run."""
     if probe:
         return ProbeSource()
-    return ArxivSource(full_text=full_text)
+    return ArxivSource(full_text=full_text, full_texts=FullTextFetcher(http_get_bytes, remember=full_text))
 
 
 def mark_full_text(measurement: Measurement) -> Measurement:
@@ -227,6 +231,8 @@ def main(argv: Optional[list[str]] = None) -> None:
     with connect() as connection, log_path.open("a", encoding="utf-8") as log:
         for question in questions:
             for variant in variants:
+                if isinstance(source, ArxivSource):
+                    source.full_texts.forget()
                 try:
                     client = ProbeClient(question.expected_id) if args.probe else Anthropic()
                     measurement = measure(client, question, variant, source, embedder, args.modell)

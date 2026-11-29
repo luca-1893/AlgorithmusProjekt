@@ -268,6 +268,10 @@ class TestSourceForRun(unittest.TestCase):
         source = messlauf.source_for_run(probe=False, full_text=True)
         self.assertIs(type(source), ArxivSource)
         self.assertTrue(source.full_text)
+        self.assertTrue(source.full_texts.remember)
+
+    def test_abstract_run_does_not_remember(self):
+        self.assertFalse(messlauf.source_for_run(probe=False, full_text=False).full_texts.remember)
 
     def test_probe_stays_offline_with_full_text(self):
         self.assertIsInstance(messlauf.source_for_run(probe=True, full_text=True), ProbeSource)

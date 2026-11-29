@@ -114,8 +114,10 @@ class FullTextFetcher:
     def __init__(self, fetch: Fetch, sleep: Callable[[float], None] = time.sleep,
                  clock: Callable[[], float] = time.monotonic, pause_s: float = PAUSE_S,
                  max_attempts: int = MAX_ATTEMPTS, first_backoff_s: float = FIRST_BACKOFF_S,
-                 extract_pdf: Callable[[bytes], str] = pdf_text):
+                 extract_pdf: Callable[[bytes], str] = pdf_text, remember: bool = False):
         self.fetch = fetch
+        self.remember = remember
+        self.memory: dict[str, tuple[str, str]] = {}
         self.sleep = sleep
         self.clock = clock
         self.pause_s = pause_s
@@ -167,12 +169,22 @@ class FullTextFetcher:
             return None
         return ("pdf", text) if word_count(text) >= MIN_WORDS else None
 
+    def forget(self) -> None:
+        """Drops the full texts remembered so far."""
+        self.memory.clear()
+
     def add_full_texts(self, documents: list) -> tuple[list, tuple[str, ...]]:
-        """Documents with full text where available, in the same order, and the warnings for the rest."""
+        """Documents with full text where available, in the same order, and the warnings for the rest.
+
+        With remember, a paper already loaded since the last forget() is not downloaded again."""
         self.throttled = False
         result, missing = [], []
         for document in documents:
-            found = None if self.throttled else self.full_text(document.id)
+            found = self.memory.get(document.id)
+            if found is None and not self.throttled:
+                found = self.full_text(document.id)
+                if found is not None and self.remember:
+                    self.memory[document.id] = found
             if found is None:
                 result.append(document)
                 missing.append(document.id)

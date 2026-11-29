@@ -584,6 +584,28 @@ class TestAddFullTexts(unittest.TestCase):
     def test_add_full_texts_empty_list(self):
         self.assertEqual(fetcher({}).add_full_texts([]), ([], ()))
 
+    def test_remember_loads_each_paper_once(self):
+        source = fetcher({"html": [html()]})
+        source.remember = True
+        source.add_full_texts([make_doc(1)])
+        documents, _ = source.add_full_texts([make_doc(1), make_doc(2)])
+        self.assertEqual([d.origin for d in documents], ["html", "html"])
+        self.assertEqual(len(source.fetch.urls), 2)
+
+    def test_without_remember_loads_again(self):
+        source = fetcher({"html": [html()]})
+        source.add_full_texts([make_doc(1)])
+        source.add_full_texts([make_doc(1)])
+        self.assertEqual(len(source.fetch.urls), 2)
+
+    def test_forget_clears_memory(self):
+        source = fetcher({"html": [html()]})
+        source.remember = True
+        source.add_full_texts([make_doc(1)])
+        source.forget()
+        source.add_full_texts([make_doc(1)])
+        self.assertEqual(len(source.fetch.urls), 2)
+
 
 class TestArxivSourceFullText(unittest.TestCase):
     FEED = ('<?xml version="1.0" encoding="UTF-8"?><feed xmlns="http://www.w3.org/2005/Atom">'
