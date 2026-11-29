@@ -140,3 +140,9 @@
 - 390 Tests grün, 0 übersprungen, Coverage 97 % (`fulltext.py` und `cache` 100 %).
 - Gelernt: Fail-open versteckt Fehler gut. Beide Bugs hätten ohne den Live-Test nur als Hinweis bzw. langsamer PDF-Rückfall ausgesehen, nicht als Absturz.
 - Nächster Schritt: nach den Abstract-Messläufen mergen, dann Messlauf mit `--volltext` (Leitfrage L6). Offen für Luca: Zeitlimit pro Tool-Aufruf, Anzahl Dokumente im Volltext-Modus, eine SQL-Abfrage „Dokumente nach arXiv-ID“ für die Wiederverwendung über Suchen hinweg.
+
+## 2026-11-29
+
+- Erster echter Testlauf F01 auf dem Mac (Abstract, ohne Limit): Websuche 40.698 Input-Tokens, bm25 214.120 (10 Tool-Aufrufe bis zum Iterationslimit), hybrid 79.344 (6 Aufrufe); Quelle in allen drei gefunden. Ursache: F01 ist eine Volltext-Frage, das Modell sucht das Detail immer weiter. Belegt L3, hätte die Messung aber verteuert (Hochrechnung ca. 65 $).
+- Entscheidung: höchstens 3 Recherche-Aufrufe pro Antwort für alle Varianten (Websuche `max_uses`, Tool mit Limit-Antwort), Reihenfolge Websuche → Volltext → optional Abstract. Festgehalten in `docs/evaluation/leitfragen.md`.
+- `messungen/messlauf_starten.sh` führt alle Runden mit Rückfragen aus und exportiert `runs` als CSV; Trockenlauf mit `MESSLAUF_PROBE=1`.

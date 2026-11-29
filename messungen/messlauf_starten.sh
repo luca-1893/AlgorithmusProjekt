@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Startet alle Messläufe der Reihe nach: Testlauf F01, alle Fragen mit Abstract,
-# danach bm25 und hybrid mit Volltext; zum Schluss Export von runs als CSV.
+# Startet alle Messläufe der Reihe nach: Testlauf F01, Websuche, bm25 und hybrid mit Volltext,
+# Export von runs als CSV; danach optional bm25 und hybrid auf Abstracts.
 # Aufruf aus dem Projektordner:  bash messungen/messlauf_starten.sh
 # Trockenlauf ohne API, arXiv und Kosten:  MESSLAUF_PROBE=1 bash messungen/messlauf_starten.sh
 set -euo pipefail
@@ -30,22 +30,34 @@ echo "== Abhängigkeiten und Datenbank prüfen"
 
 run() { PYTHONPATH=src "$PY" -m evaluation.messlauf $PROBE "$@"; }
 
-echo "== 1/3 Testlauf: Frage F01 in allen drei Varianten"
-run --fragen F01
-if [ -z "$PROBE" ]; then
-  read -r -p "Sehen die drei Zeilen gut aus (Tokens > 0, kein Fehler)? Weiter mit allen Fragen? [j/N] " answer
-  [ "$answer" = j ] || { echo "Abgebrochen."; exit 0; }
-fi
+export_runs() {
+  OUT="messungen/$(date +%F)_messlauf${PROBE:+_probe}"
+  mkdir -p "$OUT"
+  "$PSQL" "$DB_URL" -q -c "\\copy (SELECT * FROM runs ORDER BY id) TO '$OUT/runs.csv' WITH CSV HEADER"
+  echo "runs exportiert nach $OUT/runs.csv"
+}
+ask() {  # im Trockenlauf immer ja
+  [ -n "$PROBE" ] && return 0
+  read -r -p "$1 [j/N] " answer
+  [ "$answer" = j ]
+}
+
+echo "== 1/4 Testlauf F01: Websuche, dann bm25 und hybrid mit Volltext (je höchstens 3 Recherche-Aufrufe)"
+run --fragen F01 --varianten agent_websearch
+run --fragen F01 --varianten bm25,hybrid --volltext
+ask "Sehen die drei Zeilen gut aus (Tokens > 0, kein Fehler)? Kosten in der Console geprüft? Weiter?" || { echo "Abgebrochen."; exit 0; }
 
 REST=$(printf "F%02d," $(seq 2 25)); REST=${REST%,}
-echo "== 2/3 Abstract: F02 bis F25 in allen drei Varianten (dauert etwa 1 bis 2 Stunden)"
-run --fragen "$REST"
+echo "== 2/4 Websuche: F02 bis F25"
+run --fragen "$REST" --varianten agent_websearch
 
-echo "== 3/3 Volltext: alle 25 Fragen mit bm25 und hybrid (agent_websearch braucht keinen Volltext)"
-run --volltext --varianten bm25,hybrid
+echo "== 3/4 Volltext: F02 bis F25 mit bm25 und hybrid (dauert wegen der Downloads am längsten)"
+run --fragen "$REST" --varianten bm25,hybrid --volltext
+export_runs
 
-OUT="messungen/$(date +%F)_messlauf${PROBE:+_probe}"
-mkdir -p "$OUT"
-"$PSQL" "$DB_URL" -q -c "\copy (SELECT * FROM runs ORDER BY id) TO '$OUT/runs.csv' WITH CSV HEADER"
-echo "== Fertig. runs exportiert nach $OUT/runs.csv"
-echo "Jetzt committen und pushen:  git add messungen && git commit -m 'data(evaluation): measurement runs' && git push"
+echo "== 4/4 optional: alle 25 Fragen mit bm25 und hybrid auf Abstracts (Vergleich Abstract gegen Volltext, L6)"
+if ask "Guthaben reicht noch (ca. 15 bis 20 \$)? Abstract-Runde starten?"; then
+  run --varianten bm25,hybrid
+  export_runs
+fi
+echo "== Fertig. Jetzt committen und pushen:  git add messungen && git commit -m 'data(evaluation): measurement runs' && git push"

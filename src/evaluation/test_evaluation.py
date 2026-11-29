@@ -147,6 +147,24 @@ class TestMeasure(unittest.TestCase):
         tool = research_tool(FakeSource(), None, messlauf.PipelineConfig(), [])
         self.assertIn("error", json.loads(tool.call({"keywords": ["uml"], "k": 0})))
 
+    def test_tool_limit_reached_after_max_calls(self):
+        calls = []
+        tool = research_tool(FakeSource(), None, messlauf.PipelineConfig(), calls)
+        results = [json.loads(tool.call({"keywords": ["uml"], "k": 1})) for _ in range(messlauf.MAX_TOOL_CALLS + 1)]
+        self.assertTrue(all("hits" in result for result in results[:messlauf.MAX_TOOL_CALLS]))
+        self.assertIn("error", results[-1])
+        self.assertTrue(calls[-1]["limit_reached"])
+        self.assertEqual(len(calls), messlauf.MAX_TOOL_CALLS + 1)
+
+    def test_limit_exactly_max_calls_still_answers(self):
+        tool = research_tool(FakeSource(), None, messlauf.PipelineConfig(), [])
+        results = [json.loads(tool.call({"keywords": ["uml"], "k": 1})) for _ in range(messlauf.MAX_TOOL_CALLS)]
+        self.assertNotIn("error", results[-1])
+
+    def test_web_search_has_same_limit(self):
+        self.assertEqual(messlauf.WEB_SEARCH["max_uses"], messlauf.MAX_TOOL_CALLS)
+        self.assertEqual(messlauf.MAX_TOOL_CALLS, 3)
+
 
 @unittest.skipUnless(database_available(), "test database not reachable")
 class TestStoreRuns(unittest.TestCase):

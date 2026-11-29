@@ -24,9 +24,12 @@ VARIANTS = ("agent_websearch", "bm25", "hybrid")
 MODEL = "claude-opus-5-5"
 MAX_TOKENS = 16000
 MAX_ITERATIONS = 10
+MAX_TOOL_CALLS = 3
 DEFAULT_K = 5
 ARXIV_PAUSE_S = 3.0
-WEB_SEARCH = {"type": "web_search_20260209", "name": "web_search"}
+WEB_SEARCH = {"type": "web_search_20260209", "name": "web_search", "max_uses": MAX_TOOL_CALLS}
+LIMIT_REACHED = (f"Limit of {MAX_TOOL_CALLS} research calls reached. "
+                 "Answer now with the sources you already have.")
 SYSTEM = (
     "Answer the question with the help of scientific papers. Research before you answer and do not rely on memory. "
     "Answer briefly in the language of the question. End with a line 'Quellen:' followed by the arXiv URLs "
@@ -72,7 +75,10 @@ def found_source(answer: str, expected_id: str) -> bool:
 
 
 def research_tool(source: Source, embedder: Optional[Embedder], config: PipelineConfig, calls: list[dict]):
-    """The research_papers tool with the same parameters as the MCP server, recording every call."""
+    """The research_papers tool with the same parameters as the MCP server, recording every call.
+
+    After MAX_TOOL_CALLS calls it only returns an error, like max_uses of the web search, so all variants
+    get the same research budget."""
 
     @beta_tool
     def research_papers(keywords: list[str], k: int = DEFAULT_K, question: str = "", published_after: str = "",
@@ -87,6 +93,9 @@ def research_tool(source: Source, embedder: Optional[Embedder], config: Pipeline
             peer_reviewed_only: Only papers with a journal reference or DOI
         """
         calls.append({"keywords": list(keywords), "k": k})
+        if len(calls) > MAX_TOOL_CALLS:
+            calls[-1]["limit_reached"] = True
+            return json.dumps({"error": LIMIT_REACHED})
         try:
             if not 1 <= k <= MAX_K:
                 raise ValueError(f"k must be between 1 and {MAX_K}")
