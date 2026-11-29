@@ -232,8 +232,16 @@ Mehr Dokumente skalieren rechnerisch linear, verschlechtern aber die IDF (L2). M
 ## 4. Offen bis zum Pitch
 
 - [x] Ergebnisse der Messläufe (Karte #6) bei L5 und L6 eintragen (29.11.2026)
-- [ ] Prüfen, ob die Reihenfolge der Limitationen für den Pitch passt (die 5 wichtigsten nach vorn)
+- [x] Reihenfolge der Limitationen für den Pitch geprüft: Folie 27 zeigt die sechs gemessenen in der Reihenfolge L2, L1, L3, L8, L6, L7, die übrigen vier werden genannt (29.11.2026)
 - [x] Nach Cache und Volltext: Status von L1 bis L3 aktualisieren (28.11.2026, umgesetzt, noch nicht gemessen)
 - [x] Messlauf mit `--volltext` und Vergleich mit der Abstract-Variante (Leitfrage L6), L3 mit Zahlen (29.11.2026)
-- [ ] Stichprobe von Hand: Geben die Volltext-Antworten das gefragte Detail richtig wieder (Referenzantworten in `testfragen.md`)?
-- [ ] arXiv-Anfrage verbessern (ODER-Verknüpfung verdrängt das gesuchte Paper), danach erneut messen
+- [x] Foliendeck auf dem Stand der Messläufe, Leitfragen mit Ergebnis auf Folie 22 (29.11.2026)
+
+## 5. Nach dem Pitch (Ausblick, Folie 31)
+
+Nicht mehr im Projektzeitraum umgesetzt:
+
+- arXiv-Anfrage verbessern (ODER-Verknüpfung verdrängt das gesuchte Paper), mehrere Anfragen zusammenführen oder eine zweite Quelle, danach erneut messen. Größte Lücke laut Messung (L2 der Leitfragen: 18–20 von 25 statt 25).
+- IDF über alle gespeicherten Chunks der Datenbank statt nur über die Treffer (L2 der Limitationen).
+- Stichprobe von Hand: Geben die Volltext-Antworten das gefragte Detail richtig wieder (Referenzantworten in `testfragen.md`)? Bisher prüft `found_source` nur die Quelle (L6).
+- λ und m mit den 25 Messfragen kalibrieren, benachbarte Treffer zusammenfassen (L8).
