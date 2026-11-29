@@ -96,3 +96,5 @@ Läufe mit erreichtem Limit von 3 Tool-Aufrufen: 43
 1. Die größte Lücke ist die Quelle, nicht der Algorithmus: bessere arXiv-Anfragen (Schlagwörter mit UND bzw. Phrasen gewichten, mehrere Anfragen zusammenführen) oder eine zweite Quelle.
 2. Für den Pitch ehrlich formulieren: „spart rund 40–50 % Input-Tokens und ist auf Abstracts schneller, findet die richtige Quelle aber seltener als die Websuche (72–80 % gegen 100 %)“.
 3. Inhaltliche Richtigkeit bei Volltext-Fragen per Stichprobe prüfen, bevor man „Volltext ist besser“ behauptet.
+
+**Nachtrag 29.11.2026 (Review):** Unter „Tokens (L1)“ ist `hybrid_volltext` mit −50 % gerundet; genau sind es −49,5 % (18.711 gegen 37.086). Das Ziel „mindestens 50 %“ ist über alle Fragen damit knapp verfehlt (so jetzt in `docs/evaluation/leitfragen.md`, `Phase5/Reflexion.md` und auf Folie 22).

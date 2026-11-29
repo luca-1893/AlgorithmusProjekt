@@ -33,7 +33,7 @@ Details und Tabellen: `messungen/2026-11-29_messlauf/README.md`.
 
 | Nr. | Ergebnis | Kriterium |
 |---|---|---|
-| L1 | 40–50 % weniger Ø Input-Tokens mit Tool (Abstract-Fragen 55–71 %) | knapp: erfüllt nur `hybrid` mit Volltext und alle Varianten bei Abstract-Fragen |
+| L1 | 40–50 % weniger Ø Input-Tokens mit Tool (Abstract-Fragen 55–71 %) | knapp verfehlt: bestes Ergebnis `hybrid` mit Volltext −49,5 % (18.711 gegen 37.086); bei Abstract-Fragen in allen Varianten erfüllt |
 | L2 | richtige Quelle: Websuche 25/25, Tool 18–20/25 | nicht erfüllt |
 | L3 | `hybrid` 20 bzw. 19 Treffer gegen `bm25` 18; Dauer auf Abstracts +2,7 s | tendenziell ja, bei 25 Fragen nicht belastbar |
 | L4 | Abstract 13–16 s gegen 19 s Websuche; Volltext ohne Cache 127–149 s | erfüllt für Abstract, nicht für Volltext ohne Cache |
