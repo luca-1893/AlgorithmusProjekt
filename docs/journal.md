@@ -154,3 +154,12 @@
 - Offen für Luca: Bewertung der Leitfragen L1–L6 auf eine Folie bringen? L1 ist mit −49,5 % streng genommen knapp verfehlt. Leitfragen L1–L6 und Limitationen L1–L10 tragen dieselben Kürzel.
 - Folie 22 bekommt auf Lucas Wunsch eine Spalte „Ergebnis“: L1 knapp verfehlt (−49,5 %), L2 verfehlt, L3 erfüllt, L4 teils, L5 erfüllt, L6 verfehlt. L1 in `leitfragen.md` und Reflexion entsprechend korrigiert (vorher „erfüllt“ für `hybrid` mit Volltext), Nachtrag im Mess-README. Das ist der finale Folienstand für den Pitch.
 - Einrichtung für die Demo: Die Demo läuft am 30.11. auf dem Privatrechner eines Kommilitonen, weil der Mac mini nicht transportabel ist. `docs/mcp_server/einrichtung.md` ergänzt um PostgreSQL unter Windows (mit `DATABASE_URL`), einen Abschnitt Firmenrechner (Richtlinie, ohne Adminrechte, Proxy, Zertifikat, Erreichbarkeit prüfen) und eine Checkliste vor der Demo. Ein Dump der Datenbank ist nicht nötig: Der Cache der Arbeitsdatenbank war leer, in `runs` stehen nur die Messläufe, die schon in `messungen/` liegen.
+- Aufgeräumt: Karte #6 (Evaluation) erledigt und geschlossen; #2 (UML), #7 (arc42) und #10 (Knapsack-Übung) als nicht umgesetzt geschlossen, sie waren eigene Ziele, keine Pflichtabgaben. Offen bleibt nur #17 bis nach dem Pitch. In der Reflexion „Offen bis zum Pitch“ abgehakt, die offenen Punkte stehen jetzt unter „Nach dem Pitch“ (wie Ausblick auf Folie 31).
+- Nächster Schritt: Demo-Rechner des Kommilitonen nach `docs/mcp_server/einrichtung.md` einrichten und die Demo einmal komplett durchspielen.
+
+## 2026-11-30
+
+- Pitch-Tag: Eine Testfrage über `research_papers` scheiterte zweimal an arXiv (Timeout, dann HTTP 429). Genau der Fall, den die Demo abfangen muss.
+- Neue ausgeblendete Folie 18 „Plan B: gespeicherte Antwort des Tools“ direkt hinter der Live-Demo: echter, gespeicherter Lauf in Claude Code (Frage nach Problemen von RAG-Systemen mit mehreren Quellen, sechs Problemfelder mit arXiv-Links). Im Präsentationsmodus mit „18“ + Enter aufrufbar, sonst übersprungen. Sprechernotizen zu Folie 17 und 18 ergänzt (ohne Cache-Treffer ist ein arXiv-Ausfall ein Fehler, R2).
+- Gelernt: Kopfzeile der Bildfolien lässt sich ohne Quelldatei rekonstruieren (Median über alle Folien, Titeltext maskiert).
+- Nächster Schritt: Pitch halten; Plan B nur bei arXiv-Ausfall.
